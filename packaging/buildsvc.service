@@ -5,6 +5,9 @@ Wants=network-online.target
 
 [Service]
 Type=simple
+CPUShares=2048
+# cgroup v1 BFQ exposes its own weight file instead of blkio.weight.
+ExecStartPre=/bin/sh -c 'if test -e /sys/fs/cgroup/blkio/system.slice/buildsvc.service/blkio.bfq.weight; then echo 800 > /sys/fs/cgroup/blkio/system.slice/buildsvc.service/blkio.bfq.weight; fi'
 ExecStart=/usr/local/buildsvc/scripts/buildsvc.sh
 Restart=on-failure
 RestartSec=3

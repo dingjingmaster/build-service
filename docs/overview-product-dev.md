@@ -180,6 +180,7 @@
   - Gentoo：`target/package/buildsvc-<version>-gentoo-overlay.tar.gz`，包含 `app-admin/buildsvc` ebuild overlay，可通过 `PORTDIR_OVERLAY=<overlay> emerge -av app-admin/buildsvc` 使用。
   - Gentoo ebuild 默认使用当前稳定架构 keyword（如 `amd64`、`arm64`）；如需 unstable keyword，可通过 `GENTOO_KEYWORDS='~amd64' make emerge` 覆盖。
 - 安装/部署方式：可将二进制和 INI 配置手动放到目标机器，也可使用 deb/rpm/Gentoo overlay 包安装；Linux 包内置 systemd unit，包安装/升级后自动 daemon-reload、enable、restart，卸载时自动 stop、disable、daemon-reload。
+- Linux systemd 服务在 cgroup v1 CPU 控制器上设置 `CPUShares=2048`。服务启动时若存在 cgroup v1 的 `blkio.bfq.weight`，将其设为 `800`，以提高资源竞争时构建任务的调度权重。
 - 远程升级方式：在 server/agent 均启用 `upgrade_enabled=true` 后，通过 Web UI 上传 deb/rpm/Gentoo overlay 包并选择在线 agent；agent 下载校验后执行 apt/dpkg、dnf/yum/rpm 或 emerge 安装，并请求 `systemctl restart buildsvc`。
 - 配置变更：修改 INI 后重启对应进程。
 - 升级步骤：停止进程、替换二进制、启动进程。
